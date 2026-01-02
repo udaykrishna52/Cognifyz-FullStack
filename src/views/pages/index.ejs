@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %></title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    body { background: #f6f8fb; }
+    header { background: linear-gradient(135deg, #4f46e5, #22c55e); color: #fff; }
+    .card { box-shadow: 0 10px 20px rgba(0,0,0,0.08); border: none; }
+    .fade-in { animation: fadeIn 400ms ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+    .input-valid { border-color: #22c55e !important; }
+    .input-invalid { border-color: #ef4444 !important; }
+    .small-hint { font-size: 0.85rem; }
+    .route-hidden { display: none !important; }
+    .smooth { transition: all 200ms ease-in-out; }
+  </style>
+</head>
+<body>
+  <header class="py-4 mb-4">
+    <div class="container">
+      <h1 class="h3 m-0">EJS + Express Demo</h1>
+      <p class="m-0 small">Server-side rendered form with client/server validation</p>
+      <nav class="mt-3">
+        <div class="btn-group" role="group" aria-label="Routes">
+          <a href="#form" class="btn btn-light btn-sm" data-route>Form</a>
+          <a href="#list" class="btn btn-light btn-sm" data-route>Server List</a>
+          <a href="#api" class="btn btn-light btn-sm" data-route>API Demo</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="row g-4">
+      <section class="col-12 col-lg-6 route" data-section="form">
+        <div class="card fade-in">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Create User</h2>
+
+            <% if (errors && errors.length) { %>
+              <div id="serverErrors" class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                  <% errors.forEach(e => { %>
+                    <li><%= e.msg %></li>
+                  <% }) %>
+                </ul>
+              </div>
+            <% } %>
+
+            <form id="userForm" action="/submit" method="post" novalidate>
+              <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" name="name" value="<%- formData.name %>" required minlength="2" maxlength="50" />
+                <div class="form-text small-hint">2-50 characters.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" value="<%- formData.email %>" required />
+              </div>
+
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required />
+                <div id="pwHelp" class="form-text small-hint">
+                  Must be at least 8 chars and include: uppercase, number, special character.
+                </div>
+                <ul id="pwChecklist" class="small text-muted mt-2">
+                  <li data-check="len">At least 8 characters</li>
+                  <li data-check="upper">Contains uppercase letter</li>
+                  <li data-check="num">Contains a number</li>
+                  <li data-check="spec">Contains a special character</li>
+                </ul>
+              </div>
+
+              <button type="submit" class="btn btn-primary">Submit</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-12 col-lg-6 route" data-section="list">
+        <div class="card fade-in">
+          <div class="card-body">
+            <h2 class="h5 mb-3">Users (In-Memory)</h2>
+            <% if (!users || users.length === 0) { %>
+              <p class="text-muted">No users yet. Submit the form to add one.</p>
+            <% } else { %>
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col">Name</th>
+                      <th scope="col">Email</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% users.forEach((u, i) => { %>
+                      <tr>
+                        <th scope="row"><%= i + 1 %></th>
+                        <td><%= u.name %></td>
+                        <td><%= u.email %></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-12 route" data-section="api">
+        <div class="card fade-in">
+          <div class="card-body">
+            <h2 class="h5 mb-3">API Demo (Fetch + REST)</h2>
+            <div class="row g-3 align-items-end mb-3">
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="authName">Name</label>
+                <input class="form-control" id="authName" placeholder="Jane Doe" />
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="authEmail">Email</label>
+                <input class="form-control" id="authEmail" placeholder="jane@example.com" />
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="authPassword">Password</label>
+                <input type="password" class="form-control" id="authPassword" placeholder="••••••••" />
+              </div>
+              <div class="col-12 col-md-3 d-grid gap-2 gap-md-0">
+                <div class="d-flex gap-2">
+                  <button id="btnRegister" class="btn btn-dark w-100">Register</button>
+                  <button id="btnLogin" class="btn btn-outline-dark w-100">Login</button>
+                </div>
+                <button id="btnLogout" class="btn btn-outline-secondary mt-2">Logout</button>
+                <% if (typeof useGoogle !== 'undefined' && useGoogle) { %>
+                  <a href="/oauth/google" class="btn btn-danger mt-2">Login with Google</a>
+                <% } %>
+                <button id="btnWelcomeJob" class="btn btn-warning mt-2">Enqueue Welcome Job</button>
+              </div>
+              <div class="col-12">
+                <div id="authState" class="small text-muted"></div>
+              </div>
+            </div>
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="apiName">Name</label>
+                <input class="form-control" id="apiName" placeholder="Jane Doe" />
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="apiEmail">Email</label>
+                <input class="form-control" id="apiEmail" placeholder="jane@example.com" />
+              </div>
+              <div class="col-12 col-md-3 d-grid">
+                <button id="apiCreateBtn" class="btn btn-success">Create via API</button>
+              </div>
+              <div class="col-12 col-md-3 d-grid">
+                <button id="apiLoadBtn" class="btn btn-outline-primary">Load Users (GET)</button>
+              </div>
+            </div>
+            <div id="apiState" class="mt-3"></div>
+            <div id="apiUsersWrap" class="table-responsive mt-3" hidden>
+              <table class="table align-middle">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="apiUsers"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-12 route" data-section="api">
+        <div class="card fade-in mt-3">
+          <div class="card-body">
+            <h2 class="h6 mb-3">Weather (External API demo)</h2>
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-sm-6 col-md-4">
+                <label class="form-label" for="cityInput">City</label>
+                <input class="form-control" id="cityInput" placeholder="London" />
+              </div>
+              <div class="col-12 col-sm-6 col-md-3 d-grid">
+                <button id="btnWeather" class="btn btn-outline-info">Get Weather</button>
+              </div>
+            </div>
+            <div id="weatherState" class="mt-3"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container py-4 text-center text-muted">
+    <small>Demo app • <%= new Date().getFullYear() %></small>
+  </footer>
+
+  <script>
+    const form = document.getElementById('userForm');
+    const nameEl = document.getElementById('name');
+    const emailEl = document.getElementById('email');
+    const pwEl = document.getElementById('password');
+    const checklist = document.getElementById('pwChecklist');
+
+    function setValidity(el, valid) {
+      el.classList.remove('input-valid','input-invalid');
+      el.classList.add(valid ? 'input-valid' : 'input-invalid');
+    }
+
+    function validateName() {
+      const v = nameEl.value.trim();
+      const ok = v.length >= 2 && v.length <= 50;
+      setValidity(nameEl, ok);
+      return ok;
+    }
+
+    function validateEmail() {
+      const v = emailEl.value.trim();
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+      setValidity(emailEl, ok);
+      return ok;
+    }
+
+    function validatePasswordLive() {
+      const v = pwEl.value;
+      const checks = {
+        len: v.length >= 8,
+        upper: /[A-Z]/.test(v),
+        num: /[0-9]/.test(v),
+        spec: /[^A-Za-z0-9]/.test(v)
+      };
+      Array.from(checklist.querySelectorAll('li')).forEach(li => {
+        const key = li.getAttribute('data-check');
+        const ok = !!checks[key];
+        li.style.color = ok ? '#22c55e' : '#6b7280';
+      });
+      const ok = Object.values(checks).every(Boolean);
+      setValidity(pwEl, ok);
+      return ok;
+    }
+
+    nameEl.addEventListener('input', validateName);
+    emailEl.addEventListener('input', validateEmail);
+    pwEl.addEventListener('input', validatePasswordLive);
+
+    form.addEventListener('submit', (e) => {
+      const ok = validateName() & validateEmail() & validatePasswordLive();
+      if (!ok) {
+        e.preventDefault();
+      }
+    });
+
+    validateName();
+    validateEmail();
+    validatePasswordLive();
+
+    // --- Client-side routing ---
+    const sections = Array.from(document.querySelectorAll('.route'));
+    function applyRoute() {
+      const hash = (location.hash || '#form').replace('#', '');
+      sections.forEach(sec => {
+        const active = sec.getAttribute('data-section') === hash;
+        sec.classList.toggle('route-hidden', !active);
+      });
+      // load list for API route automatically
+      if (hash === 'api') {
+        loadUsers().catch(() => {});
+      }
+    }
+    window.addEventListener('hashchange', applyRoute);
+    applyRoute();
+
+    // --- API DEMO (Fetch) ---
+    const apiState = document.getElementById('apiState');
+    const apiUsersWrap = document.getElementById('apiUsersWrap');
+    const apiUsers = document.getElementById('apiUsers');
+    const apiName = document.getElementById('apiName');
+    const apiEmail = document.getElementById('apiEmail');
+    const apiCreateBtn = document.getElementById('apiCreateBtn');
+    const apiLoadBtn = document.getElementById('apiLoadBtn');
+
+    const authName = document.getElementById('authName');
+    const authEmail = document.getElementById('authEmail');
+    const authPassword = document.getElementById('authPassword');
+    const btnRegister = document.getElementById('btnRegister');
+    const btnLogin = document.getElementById('btnLogin');
+    const btnLogout = document.getElementById('btnLogout');
+    const btnWelcomeJob = document.getElementById('btnWelcomeJob');
+    const authState = document.getElementById('authState');
+    const cityInput = document.getElementById('cityInput');
+    const btnWeather = document.getElementById('btnWeather');
+    const weatherState = document.getElementById('weatherState');
+
+    function setApiState(type, text) {
+      if (!text) { apiState.innerHTML = ''; return; }
+      const cls = type === 'loading' ? 'alert-info' : type === 'error' ? 'alert-danger' : 'alert-success';
+      apiState.innerHTML = `<div class="alert ${cls}" role="alert">${text}</div>`;
+    }
+
+    function getToken() {
+      try { return localStorage.getItem('token') || ''; } catch { return ''; }
+    }
+
+    function setAuthState(text, good) {
+      authState.textContent = text || '';
+      authState.className = 'small ' + (good ? 'text-success' : 'text-muted');
+    }
+
+    function saveToken(token, user) {
+      try { localStorage.setItem('token', token); } catch {}
+      setAuthState(user ? `Logged in as ${user.email}` : 'Logged in', true);
+    }
+
+    function clearToken() {
+      try { localStorage.removeItem('token'); } catch {}
+      setAuthState('Logged out');
+    }
+
+    async function apiFetch(url, options = {}) {
+      setApiState('loading', 'Loading...');
+      try {
+        const headers = Object.assign({}, options.headers || {});
+        const tok = getToken();
+        if (tok) headers['Authorization'] = `Bearer ${tok}`;
+        const res = await fetch(url, { ...options, headers });
+        const isJson = (res.headers.get('content-type') || '').includes('application/json');
+        const data = isJson ? await res.json() : null;
+        if (!res.ok) throw new Error(data?.error || data?.errors?.map(e=>e.msg).join(', ') || `HTTP ${res.status}`);
+        setApiState('', '');
+        return data;
+      } catch (err) {
+        setApiState('error', err.message || 'Request failed');
+        throw err;
+      }
+    }
+
+    function renderApiUsers(list) {
+      apiUsers.innerHTML = '';
+      list.forEach((u, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>
+            <span data-view="name">${u.name}</span>
+            <input class="form-control form-control-sm smooth" data-edit="name" value="${u.name}" style="display:none; max-width:200px;" />
+          </td>
+          <td>
+            <span data-view="email">${u.email}</span>
+            <input class="form-control form-control-sm smooth" data-edit="email" value="${u.email}" style="display:none; max-width:260px;" />
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary" data-action="edit" data-id="${u.id}">Edit</button>
+              <button class="btn btn-outline-success" data-action="save" data-id="${u.id}" style="display:none;">Save</button>
+              <button class="btn btn-outline-warning" data-action="cancel" data-id="${u.id}" style="display:none;">Cancel</button>
+              <button class="btn btn-outline-danger" data-action="del" data-id="${u.id}">Delete</button>
+            </div>
+          </td>`;
+        apiUsers.appendChild(tr);
+      });
+      apiUsersWrap.hidden = list.length === 0;
+    }
+
+    async function loadUsers() {
+      const data = await apiFetch('/api/users');
+      renderApiUsers(data.data || []);
+    }
+
+    apiLoadBtn.addEventListener('click', () => loadUsers());
+
+    apiCreateBtn.addEventListener('click', async () => {
+      const name = apiName.value.trim();
+      const email = apiEmail.value.trim();
+      if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setApiState('error', 'Provide valid name and email');
+        return;
+      }
+      try {
+        await apiFetch('/api/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email })
+        });
+        apiName.value = '';
+        apiEmail.value = '';
+        await loadUsers();
+        setApiState('success', 'User created');
+      } catch {}
+    });
+
+    apiUsers.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      const row = btn.closest('tr');
+      if (!action || !id || !row) return;
+
+      const nameView = row.querySelector('[data-view="name"]');
+      const emailView = row.querySelector('[data-view="email"]');
+      const nameInput = row.querySelector('[data-edit="name"]');
+      const emailInput = row.querySelector('[data-edit="email"]');
+      const editBtn = row.querySelector('button[data-action="edit"]');
+      const saveBtn = row.querySelector('button[data-action="save"]');
+      const cancelBtn = row.querySelector('button[data-action="cancel"]');
+      const delBtn = row.querySelector('button[data-action="del"]');
+
+      function setEditMode(on) {
+        nameView.style.display = on ? 'none' : '';
+        emailView.style.display = on ? 'none' : '';
+        nameInput.style.display = on ? '' : 'none';
+        emailInput.style.display = on ? '' : 'none';
+        editBtn.style.display = on ? 'none' : '';
+        saveBtn.style.display = on ? '' : 'none';
+        cancelBtn.style.display = on ? '' : 'none';
+        delBtn.disabled = on;
+      }
+
+      if (action === 'edit') {
+        setEditMode(true);
+        return;
+      }
+      if (action === 'cancel') {
+        setEditMode(false);
+        nameInput.value = nameView.textContent;
+        emailInput.value = emailView.textContent;
+        return;
+      }
+      if (action === 'save') {
+        const newName = nameInput.value.trim();
+        const newEmail = emailInput.value.trim();
+        if (!newName || !/^([^\s@]+)@([^\s@]+)\.[^\s@]+$/.test(newEmail)) {
+          setApiState('error', 'Provide valid name and email');
+          return;
+        }
+        try {
+          const resp = await apiFetch(`/api/users/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: newName, email: newEmail })
+          });
+          nameView.textContent = resp.data.name;
+          emailView.textContent = resp.data.email;
+          setEditMode(false);
+          setApiState('success', 'User updated');
+        } catch {}
+        return;
+      }
+      if (action === 'del') {
+        try {
+          await apiFetch(`/api/users/${id}`, { method: 'DELETE' });
+          await loadUsers();
+          setApiState('success', 'User deleted');
+        } catch {}
+        return;
+      }
+    });
+
+    btnRegister.addEventListener('click', async () => {
+      const name = authName.value.trim();
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      if (!name || !email || !password) { setApiState('error', 'Provide name, email, password'); return; }
+      try {
+        const data = await fetch('/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        }).then(r => r.json());
+        if (data.error || data.errors) throw new Error(data.error || (data.errors||[]).map(e=>e.msg).join(', '));
+        saveToken(data.token, data.user);
+        await loadUsers();
+      } catch (e) { setApiState('error', e.message || 'Register failed'); }
+    });
+
+    btnLogin.addEventListener('click', async () => {
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      if (!email || !password) { setApiState('error', 'Provide email and password'); return; }
+      try {
+        const data = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        }).then(r => r.json());
+        if (data.error || data.errors) throw new Error(data.error || (data.errors||[]).map(e=>e.msg).join(', '));
+        saveToken(data.token, data.user);
+        await loadUsers();
+      } catch (e) { setApiState('error', e.message || 'Login failed'); }
+    });
+
+    btnLogout.addEventListener('click', () => {
+      clearToken();
+      apiUsers.innerHTML = '';
+      apiUsersWrap.hidden = true;
+    });
+
+    btnWelcomeJob.addEventListener('click', async () => {
+      try {
+        const email = (authEmail?.value || '').trim();
+        const data = await apiFetch('/api/jobs/welcome', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        setApiState('success', `Welcome job queued: ${data.jobId}`);
+      } catch (e) {
+        // apiFetch already sets error state
+      }
+    });
+
+    (function initAuth() {
+      const tok = getToken();
+      if (tok) setAuthState('Logged in', true); else setAuthState('Not logged in');
+      // Capture token from URL hash after Google OAuth redirect
+      if (location.hash.startsWith('#token=')) {
+        const token = decodeURIComponent(location.hash.slice(7));
+        if (token) { saveToken(token); }
+        // clean the hash to avoid leaking token further
+        history.replaceState(null, document.title, location.pathname + location.search);
+      }
+    })();
+
+    // Weather widget
+    function setWeatherState(type, text) {
+      if (!text) { weatherState.innerHTML = ''; return; }
+      const cls = type === 'loading' ? 'alert-info' : type === 'error' ? 'alert-danger' : 'alert-secondary';
+      weatherState.innerHTML = `<div class="alert ${cls}" role="alert">${text}</div>`;
+    }
+    btnWeather?.addEventListener('click', async () => {
+      const city = (cityInput?.value || '').trim();
+      if (!city) { setWeatherState('error', 'Please enter a city'); return; }
+      setWeatherState('loading', 'Fetching weather...');
+      try {
+        const res = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+        const d = data.data;
+        setWeatherState('', `City: ${d.city}, Temp: ${d.tempC}°C, Conditions: ${d.conditions}${data.cached ? ' (cached)' : ''}`);
+      } catch (e) {
+        setWeatherState('error', e.message || 'Failed to fetch weather');
+      }
+    });
+  </script>
+</body>
+</html>

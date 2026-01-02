@@ -1,0 +1,39 @@
+{
+  "name": "ejs-express-fullstack",
+  "version": "1.0.0",
+  "description": "Full-stack Node.js app with Express, EJS SSR, client/server validation, and in-memory store (Levels 1-2)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "lint": "echo 'Add ESLint later'"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "express-validator": "^7.0.1",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "uuid": "^9.0.1",
+    "dotenv": "^16.4.5",
+    "mongoose": "^8.4.1",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "bullmq": "^5.7.12",
+    "ioredis": "^5.3.2",
+    "node-cache": "^5.1.2",
+    "axios": "^1.6.8",
+    "express-session": "^1.17.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
